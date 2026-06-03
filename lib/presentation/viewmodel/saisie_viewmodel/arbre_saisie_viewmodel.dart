@@ -451,6 +451,8 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
       _distance != null ? _distance.toString() : '';
   bool initialTaillisValue() => _taillis ?? true;
 
+  String initialObservationMesureValue() => _observationMesure;
+
   int initialStadeDureteValue() => _stadeDurete ?? 0;
   int initialStadeEcorceValue() => _stadeEcorce ?? 0;
 
@@ -1037,12 +1039,14 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
         //     : [],
 
         selectedItems: () {
-          if (_codeEcolo.isNotEmpty) {
-            return currentCodeEcoloNomenclature!
-                .where((nomenclature) => _codeEcolo
-                    .split('-')
-                    // .map((s) => int.parse(s))
-                    .contains(nomenclature.cdNomenclature))
+          // On résout les valeurs déjà enregistrées sur la liste complète des
+          // nomenclatures (et non sur la liste filtrée par référentiel), afin
+          // que les codeEco existants restent toujours affichés en édition.
+          if (_codeEcolo.isNotEmpty && _codeEcoloNomenclatures != null) {
+            final selectedCodes = _codeEcolo.split('-');
+            return _codeEcoloNomenclatures!.values
+                .where((nomenclature) =>
+                    selectedCodes.contains(nomenclature.cdNomenclature))
                 .toList();
           }
           return [];
@@ -1095,7 +1099,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
         fieldName: 'observation',
         hintText: "Entrer le observation",
         onChanged: (value) => setObservationMesure(value),
-        initialValue: '',
+        initialValue: initialObservationMesureValue(),
         validator: (value, formData) {
           return null;
         },

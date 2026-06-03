@@ -496,7 +496,7 @@ class TransectSaisieViewModel extends ObjectSaisieViewModel {
         fieldName: 'observation',
         hintText: "Champ libre",
         onChanged: (value) => setObservation(value),
-        initialValue: '',
+        initialValue: initialObservationValue(),
       ),
     ];
   }
@@ -517,6 +517,8 @@ class TransectSaisieViewModel extends ObjectSaisieViewModel {
   initStadeDurete(final int value) => _stadeDurete = value;
   initStadeEcorce(final int value) => _stadeEcorce = value;
   initObservation(final String value) => _observation = value;
+
+  String initialObservationValue() => _observation ?? '';
 
   // Fonction setters
   setCodeEssence(final String value) => _codeEssence = value;

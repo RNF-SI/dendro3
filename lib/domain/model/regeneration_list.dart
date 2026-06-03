@@ -91,8 +91,15 @@ class RegenerationList
   }
 
   bool isUniqueCombination(
-      int? sousPlacette, String? codeEssence, bool? taillis) {
+      int? sousPlacette, String? codeEssence, bool? taillis,
+      {String? excludeIdRegeneration}) {
     for (var regeneration in values) {
+      // En modification, on ignore l'élément en cours d'édition pour ne pas
+      // qu'il soit détecté comme un doublon de lui-même.
+      if (excludeIdRegeneration != null &&
+          regeneration.idRegeneration == excludeIdRegeneration) {
+        continue;
+      }
       if (regeneration.sousPlacette == sousPlacette &&
           regeneration.codeEssence == codeEssence &&
           regeneration.taillis == taillis) {

@@ -191,6 +191,7 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
       _distance = bmsup30.distance;
       _orientation = bmsup30.orientation;
       _azimutSouche = bmsup30.azimutSouche;
+      _observation = bmsup30.observation ?? '';
     } else if (formType == 'newMesure') {
       // Init ArbreInfos
       _idBmSup30 = bmsup30!.idBmSup30;
@@ -201,6 +202,7 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
       _distance = bmsup30.distance;
       _orientation = bmsup30.orientation;
       _azimutSouche = bmsup30.azimutSouche;
+      _observation = bmsup30.observation ?? '';
     }
   }
 
@@ -807,7 +809,7 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
         fieldName: 'observation',
         hintText: "Veuillez entrer le observation",
         onChanged: (value) => setObservation(value),
-        initialValue: '',
+        initialValue: initialObservationValue(),
       ),
     ];
   }

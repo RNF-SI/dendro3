@@ -162,7 +162,7 @@ class RegenerationSaisieViewModel extends ObjectSaisieViewModel {
 
   @override
   Future<String> updateObject() async {
-    if (isUniqueCombination()) {
+    if (isUniqueCombination(excludeIdRegeneration: _idRegeneration)) {
       _regenerationListViewModel.updateItem({
         'idRegeneration': _idRegeneration,
         'idCyclePlacette': _idCyclePlacette,
@@ -183,15 +183,16 @@ class RegenerationSaisieViewModel extends ObjectSaisieViewModel {
     return '';
   }
 
-  bool isUniqueCombination() {
+  bool isUniqueCombination({String? excludeIdRegeneration}) {
     // Check if corCyclePlacette or corCyclePlacette.regenerations is null before proceeding.
     if (corCyclePlacette == null || corCyclePlacette!.regenerations == null) {
       // If there's no regenerations data, we might consider the combination unique by default
       // Or handle the logic differently depending on the application's requirements
       return true; // or false, depending on your logic needs.
     }
-    return corCyclePlacette!.regenerations!
-        .isUniqueCombination(_sousPlacette, _codeEssence, _taillis);
+    return corCyclePlacette!.regenerations!.isUniqueCombination(
+        _sousPlacette, _codeEssence, _taillis,
+        excludeIdRegeneration: excludeIdRegeneration);
   }
 
   @override
