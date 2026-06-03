@@ -121,7 +121,7 @@ class DispositifItemCardWidget extends ConsumerWidget {
                 ),
               ),
               SizedBox(
-                width: 96,
+                width: 120,
                 child: DownloadButton(dispInfo: dispositifInfo),
               ),
             ],
