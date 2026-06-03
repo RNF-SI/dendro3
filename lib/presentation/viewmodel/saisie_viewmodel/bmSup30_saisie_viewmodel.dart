@@ -224,7 +224,7 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
       _chablis = bmsup30Mesure.chablis;
       _stadeDurete = bmsup30Mesure.stadeDurete;
       _stadeEcorce = bmsup30Mesure.stadeEcorce;
-      // _observation = bmsup30Mesure.observation!;
+      _observationMesure = bmsup30Mesure.observation ?? '';
     } else if (formType == 'newMesure') {
       _idBmSup30Mesure = null;
     }
@@ -346,6 +346,8 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
       _distance != null ? _distance.toString() : '';
 
   String initialObservationValue() => _observation ?? '';
+
+  String initialObservationMesureValue() => _observationMesure;
 
   String initialDiametreIniValue() {
     if (_diametreIni == null) {
@@ -808,8 +810,8 @@ class BmSup30SaisieViewModel extends ObjectSaisieViewModel {
       TextFieldConfig(
         fieldName: 'observation',
         hintText: "Veuillez entrer le observation",
-        onChanged: (value) => setObservation(value),
-        initialValue: initialObservationValue(),
+        onChanged: (value) => setObservationMesure(value),
+        initialValue: initialObservationMesureValue(),
       ),
     ];
   }
