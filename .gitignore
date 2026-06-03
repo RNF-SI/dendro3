@@ -51,3 +51,6 @@ sqlite-db-copy
 
 /lib/config/config_dev.dart
 /lib/config/config_prod.dart
+
+# FVM Version Cache
+.fvm/
