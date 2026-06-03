@@ -95,7 +95,9 @@ class FormSaisiePlacettePageState
             ? 'Modifier un ${widget.type}'
             : widget.formType == 'newMesure'
                 ? 'Nouveau cycle pour ${widget.type}'
-                : 'Ajouter un ${widget.type}'),
+                : widget.formType == 'duplicate'
+                    ? 'Dupliquer un ${widget.type}'
+                    : 'Ajouter un ${widget.type}'),
       ),
       body: Padding(
         // height: 100,

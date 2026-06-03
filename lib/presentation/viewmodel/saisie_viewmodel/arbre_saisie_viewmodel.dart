@@ -266,6 +266,15 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
       _distance = arbre.distance;
       _taillis = arbre.taillis ?? true;
       _observation = arbre.observation ?? '';
+    } else if (formType == 'duplicate') {
+      // Nouvel arbre : pas d'idArbre, mais on copie les infos de l'arbre source
+      // pour accélérer la saisie d'arbres similaires (ex : brins de taillis).
+      _idArbre = null;
+      _codeEssence = arbre!.codeEssence;
+      _azimut = arbre.azimut;
+      _distance = arbre.distance;
+      _taillis = arbre.taillis ?? true;
+      _observation = arbre.observation ?? '';
     }
   }
 
@@ -315,12 +324,33 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
       // _refCodeEcolo = arbreMesure.refCodeEcolo ?? 'EFI';
       // _ratioHauteur = arbreMesure.ratioHauteur ?? false;
       // _observationMesure = arbreMesure.observation ?? '';
+    } else if (formType == 'duplicate') {
+      // Nouvelle mesure : pas d'idArbreMesure, on copie les valeurs dendro de
+      // la mesure source. On ne copie pas 'coupe' (statut propre à l'arbre
+      // source) ni 'limite'.
+      _idArbreMesure = null;
+      if (arbreMesure != null) {
+        _diametre1 = arbreMesure.diametre1;
+        _diametre2 = arbreMesure.diametre2;
+        _type = arbreMesure.type ?? '';
+        _hauteurTotale = arbreMesure.hauteurTotale;
+        _hauteurBranche = arbreMesure.hauteurBranche;
+        _stadeDurete = arbreMesure.stadeDurete;
+        _stadeEcorce = arbreMesure.stadeEcorce;
+        _liane = arbreMesure.liane ?? '';
+        _diametreLiane = arbreMesure.diametreLiane;
+        _idNomenclatureCodeSanitaire = arbreMesure.idNomenclatureCodeSanitaire;
+        _codeEcolo = arbreMesure.codeEcolo ?? '';
+        _refCodeEcolo = arbreMesure.refCodeEcolo ?? '2018';
+        _ratioHauteur = arbreMesure.ratioHauteur ?? false;
+        _observationMesure = arbreMesure.observation ?? '';
+      }
     }
   }
 
   @override
   Future<String> createObject() async {
-    if (formType == 'add') {
+    if (formType == 'add' || formType == 'duplicate') {
       _arbreListViewModel.addItem({
         'idPlacette': _idPlacette,
         'codeEssence': _codeEssence,

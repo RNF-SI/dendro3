@@ -15,6 +15,7 @@ class PrimaryGridWidget extends ConsumerStatefulWidget {
   final Function(dynamic) onItemAdded;
   final Function(dynamic) onItemDeleted;
   final Function(dynamic) onItemUpdated;
+  final Function(dynamic)? onItemDuplicated;
   final String displayTypeState;
   final Map<String, int> mapNumCyclePlacetteNumCycle;
 
@@ -24,6 +25,7 @@ class PrimaryGridWidget extends ConsumerStatefulWidget {
     required this.onItemAdded,
     required this.onItemDeleted,
     required this.onItemUpdated,
+    this.onItemDuplicated,
     required this.displayTypeState,
     required this.mapNumCyclePlacetteNumCycle,
   }) : super(key: key);
@@ -207,6 +209,14 @@ class _PrimaryGridWidgetState extends ConsumerState<PrimaryGridWidget> {
                         // iconSize: 18, // Keep the icon size small to save space
                         // padding: const EdgeInsets.all(4),
                         // constraints: BoxConstraints(),
+                      ),
+                    if (widget.displayTypeState == 'Arbres' &&
+                        widget.onItemDuplicated != null)
+                      ActionButton(
+                        icon:
+                            const Icon(Icons.content_copy, color: Colors.black),
+                        onPressed: () =>
+                            widget.onItemDuplicated!(widget.simpleElements),
                       ),
                   ],
                 )),

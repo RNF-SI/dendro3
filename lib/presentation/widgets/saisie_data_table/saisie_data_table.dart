@@ -506,6 +506,30 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                   },
                 ));
               },
+              onItemDuplicated: (dynamic item) {
+                // Duplication d'un arbre : ouvre le formulaire d'ajout
+                // pré-rempli depuis l'arbre et sa mesure sélectionnés.
+                Navigator.push(context, MaterialPageRoute<void>(
+                  builder: (BuildContext context) {
+                    return FormSaisiePlacettePage(
+                      formType: "duplicate",
+                      type: widget.displayTypeState,
+                      placette: widget.placette,
+                      cycle: getCycleFromType(
+                        'add',
+                        widget.dispCycleList,
+                      ),
+                      corCyclePlacette: getCorCyclePlacetteFromType(
+                        'add',
+                        widget.corCyclePlacetteList,
+                        widget.dispCycleList,
+                      ),
+                      saisisableObject1: selectedItemDetailsCo,
+                      saisisableObject2: selectedItemMesureDetailsCo,
+                    );
+                  },
+                ));
+              },
             ),
 
             // Only create SecondaryGrid if arbresMesuresList is not empty
