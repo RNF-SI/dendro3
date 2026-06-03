@@ -491,7 +491,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
 
   // DateTime datePickerLastDate() => DateTime(DateTime.now().year + 5, 12, 31);
 
-  bool initialLimiteValue() => _taillis ?? true;
+  bool initialLimiteValue() => _limite;
   bool initialRatioHauteurValue() => _ratioHauteur ?? true;
 
   setCodeEssence(final String value) => _codeEssence = value;
@@ -782,7 +782,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
           FilteringTextInputFormatter.allow(RegExp(r"[0-9.]")),
           DecimalTextInputFormatter(decimalRange: 1),
         ],
-        fieldRequired: true,
+        fieldRequired: _type != '1',
         isVisibleFn: (formData) {
           if (formData.isNotEmpty) {
             return (formData['Type'] != null && formData['Type'] != '') ||
@@ -794,8 +794,12 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
         fieldUnit: 'm',
         hintText: "Entrer la hauteur",
         validator: (value, formData) {
+          final type = formData['Type'] ?? _type;
           if ((value == null || value.isEmpty)) {
-            if (formData['Type'] != null || !formData['Type'].isEmpty) {
+            // La hauteur reste obligatoire quand un type est renseigné, sauf
+            // pour le type 1 (arbre mort sur pied) où elle n'est pas utilisée
+            // dans le calcul de volume (issue #65).
+            if (type != null && type != '' && type != '1') {
               return 'Veuillez entrer une valeur';
             }
             return null;
