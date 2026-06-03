@@ -111,7 +111,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
   bool _limite = false;
   int? _idNomenclatureCodeSanitaire;
   var _codeEcolo = '';
-  var _refCodeEcolo = 'EFI';
+  var _refCodeEcolo = '2018';
   bool _ratioHauteur = false;
   var _observationMesure = '';
   var _isNewArbreMesure = false;
@@ -222,7 +222,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
     } else {
       listNomenclature = _codeEcoloNomenclatures!.values
           .toList()
-          .where((Nomenclature item) => item.mnemonique!.contains('EFI'))
+          .where((Nomenclature item) => item.mnemonique!.contains('2018'))
           .toList();
     }
     currentCodeEcoloNomenclature = listNomenclature;
@@ -292,7 +292,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
       _limite = arbreMesure.limite ?? false;
       _idNomenclatureCodeSanitaire = arbreMesure.idNomenclatureCodeSanitaire;
       _codeEcolo = arbreMesure.codeEcolo ?? '';
-      _refCodeEcolo = arbreMesure.refCodeEcolo ?? 'EFI';
+      _refCodeEcolo = arbreMesure.refCodeEcolo ?? '2018';
       _ratioHauteur = arbreMesure.ratioHauteur ?? false;
       _observationMesure = arbreMesure.observation ?? '';
     } else if (formType == 'newMesure') {
@@ -989,7 +989,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
 
       DropdownFieldConfig<dynamic>(
         fieldName: 'Référentiel DMH',
-        value: _refCodeEcolo ?? 'EFI',
+        value: _refCodeEcolo ?? '2018',
         items: [
           const MapEntry('EFI', 'EFI'),
           const MapEntry('engref', 'engref'),
