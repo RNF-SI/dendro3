@@ -102,6 +102,8 @@ import 'package:dendro3/domain/usecase/set_user_name_from_local_storage_use_case
 import 'package:dendro3/domain/usecase/set_user_name_from_local_storage_use_case_impl.dart';
 import 'package:dendro3/domain/usecase/update_arbre_and_mesure_usecase.dart';
 import 'package:dendro3/domain/usecase/update_arbre_and_mesure_usecase_impl.dart';
+import 'package:dendro3/domain/usecase/update_arbre_mesure_usecase.dart';
+import 'package:dendro3/domain/usecase/update_arbre_mesure_usecase_impl.dart';
 import 'package:dendro3/domain/usecase/update_bmSup30_and_mesure_usecase.dart';
 import 'package:dendro3/domain/usecase/update_bmSup30_and_mesure_usecase_impl.dart';
 import 'package:dendro3/domain/usecase/update_cor_cycle_placette_usecase.dart';
@@ -212,6 +214,11 @@ final updateArbreAndCreateArbreMesureUseCaseProvider =
               ref.watch(arbresRepositoryProvider),
               ref.watch(arbresMesuresRepositoryProvider),
             ));
+
+final updateArbreMesureUseCaseProvider = Provider<UpdateArbreMesureUseCase>(
+    (ref) => UpdateArbreMesureUseCaseImpl(
+          ref.watch(arbresMesuresRepositoryProvider),
+        ));
 
 final updateBmSup30AndCreateBmSup30MesureUseCaseProvider =
     Provider<UpdateBmSup30AndCreateBmSup30MesureUseCase>(

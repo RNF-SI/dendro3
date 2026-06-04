@@ -1,9 +1,12 @@
 import 'dart:io';
 
+import 'package:dendro3/domain/model/arbre.dart';
+import 'package:dendro3/domain/model/arbreMesure.dart';
 import 'package:dendro3/domain/model/corCyclePlacette.dart';
 import 'package:dendro3/domain/model/cycle.dart';
 import 'package:dendro3/domain/model/placette.dart';
 import 'package:dendro3/domain/model/saisisable_object.dart';
+import 'package:dendro3/presentation/widgets/coupe_cycle_precedent_dialog.dart';
 import 'package:dendro3/presentation/lib/form_config/checkbox_field_config.dart';
 import 'package:dendro3/presentation/lib/form_config/date_field_config.dart';
 import 'package:dendro3/presentation/lib/form_config/dropdown_field_config.dart';
@@ -36,6 +39,9 @@ class FormSaisiePlacettePage extends ConsumerStatefulWidget {
   final String formType;
   final String? nextCycleType;
   final bool? hasNextMeasurements;
+  // Mesure du cycle précédent (le cas échéant) pour le bouton "Cet arbre a été coupé".
+  final ArbreMesure? previousCycleMesure;
+  final int? previousNumCycle;
 
   const FormSaisiePlacettePage({
     Key? key,
@@ -48,6 +54,8 @@ class FormSaisiePlacettePage extends ConsumerStatefulWidget {
     required this.corCyclePlacette,
     this.nextCycleType,
     this.hasNextMeasurements,
+    this.previousCycleMesure,
+    this.previousNumCycle,
     // required this.placette,
     // required this.dispCycleList,
   }) : super(key: key);
@@ -71,12 +79,15 @@ class FormSaisiePlacettePageState
   // final distanceController = TextEditingController();
   // Arbre arbre = Arbre();
   String? _errorMessage;
+  // Coupe actuelle de la mesure du cycle précédent (pour basculer bouton ⇄ info).
+  String? _previousCoupe;
 
   @override
   void initState() {
     super.initState();
     _viewModel = getViewModel(ref, widget.type, widget);
     _errorMessage = null;
+    _previousCoupe = widget.previousCycleMesure?.coupe;
   }
 
   late final String _selectedValue = '1';
@@ -150,6 +161,115 @@ class FormSaisiePlacettePageState
           child: widget.formType == 'edit'
               ? const Text('Modifier')
               : const Text('Ajouter'),
+        ),
+      ),
+    );
+  }
+
+  String? get _normalizedCoupe => _previousCoupe?.toUpperCase();
+
+  // L'info (au lieu du bouton) s'affiche quand l'arbre a été marqué chablis (C),
+  // exploité (E) ou non retrouvé (NR). Les anciens codes (F/f/t) gardent le bouton.
+  bool get _hasCoupeInfo {
+    final c = _normalizedCoupe;
+    return c == 'C' || c == 'E' || c == 'NR';
+  }
+
+  void _openCoupeDialog() {
+    showCoupeCyclePrecedentDialog(
+      context: context,
+      arbre: widget.saisisableObject1 as Arbre,
+      previousMesure: widget.previousCycleMesure!,
+      previousNumCycle: widget.previousNumCycle,
+      onSaved: (updatedArbre, newCoupe) {
+        // Synchronise la référence de l'arbre du formulaire pour qu'une
+        // sauvegarde ultérieure du cycle courant ne réaffiche pas une
+        // coupe périmée (cf. cas "on modifie l'arbre").
+        if (_viewModel is ArbreSaisieViewModel) {
+          (_viewModel as ArbreSaisieViewModel).arbre = updatedArbre;
+        }
+        // Bascule immédiatement bouton ⇄ information.
+        setState(() => _previousCoupe = newCoupe);
+      },
+    );
+  }
+
+  Widget _buildCoupeCyclePrecedentSection() {
+    return _hasCoupeInfo ? _buildCoupeInfo() : _buildCoupeButton();
+  }
+
+  Widget _buildCoupeButton() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF8B5500), // Marron
+              foregroundColor: const Color(0xFFF4F1E4), // Beige
+            ),
+            icon: const Icon(Icons.content_cut),
+            label: const Text('Cet arbre est absent'),
+            onPressed: _openCoupeDialog,
+          ),
+          const Padding(
+            padding: EdgeInsets.only(top: 4.0),
+            child: Text(
+              "Ouvre la mesure du cycle précédent pour y renseigner la coupe "
+              "(chablis / exploité), sans modifier le cycle en cours.",
+              style: TextStyle(fontSize: 11, color: Color(0xFF8B5500)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCoupeInfo() {
+    String message;
+    switch (_normalizedCoupe) {
+      case 'C':
+        message =
+            'Cet arbre a été noté comme chablis au cycle précédent.';
+        break;
+      case 'E':
+        message =
+            'Cet arbre a été noté comme coupé (exploité) au cycle précédent.';
+        break;
+      case 'NR':
+        message = 'Cet arbre a été noté « non retrouvé » au cycle précédent.';
+        break;
+      default:
+        message = 'Coupe renseignée au cycle précédent.';
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12.0),
+      child: Container(
+        padding: const EdgeInsets.all(10.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F1E4), // Beige
+          border: Border.all(color: const Color(0xFF8B5500)), // Marron
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle, color: Color(0xFF8B5500), size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  color: Color(0xFF8B5500),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: _openCoupeDialog,
+              child: const Text('Modifier'),
+            ),
+          ],
         ),
       ),
     );
@@ -396,7 +516,7 @@ class FormSaisiePlacettePageState
       } else {
         throw UnimplementedError('Unknown field type: ${field.runtimeType}');
       }
-      return Visibility(
+      final Widget fieldWidget = Visibility(
         visible:
             field.isVisibleFn != null ? field.isVisibleFn!(formData) : true,
         child: Column(
@@ -507,6 +627,18 @@ class FormSaisiePlacettePageState
           ],
         ),
       );
+
+      // Bouton/info "coupe" placé juste après le diamètre : peu d'arbres sont
+      // concernés, la plupart ne remplissent que jusqu'au diamètre.
+      if (field.fieldName == 'Diametre2' &&
+          widget.type == 'Arbres' &&
+          widget.previousCycleMesure != null) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [fieldWidget, _buildCoupeCyclePrecedentSection()],
+        );
+      }
+      return fieldWidget;
     }).toList();
 
     return Form(

@@ -967,12 +967,12 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
         fieldName: 'Coupe',
         value: _coupe,
         fieldInfo:
-            "Lorsque l'arbre a été coupé ou est tombé (chablis) au cycle en cours, vous devez modifier le champs 'coupe' du cycle précédent",
+            "Champ « Coupe » de CETTE mesure : indiquez si l'arbre a été exploité ou est tombé (chablis), information constatée au cycle suivant. Vous pouvez aussi la renseigner via le bouton « Cet arbre a été coupé » depuis le cycle suivant.",
         items: [
           const MapEntry('', 'Sélectionnez une option'),
           const MapEntry('C', 'chablis'),
           const MapEntry('E', 'exploité'),
-          const MapEntry('F', 'Aucune coupe'),
+          const MapEntry('NR', 'Arbre non retrouvé'),
         ],
         validator: (value, formData) {
           return null;
@@ -993,7 +993,7 @@ class ArbreSaisieViewModel extends ObjectSaisieViewModel {
         },
         onChanged: (value) => setCoupe(value),
         importantMessage:
-            "Lorsque l'arbre a été coupé ou est tombé (chablis) au cycle en cours, vous devez modifier le champs 'coupe' du cycle précédent",
+            "« Coupe » concerne cette mesure : à renseigner si l'arbre a été coupé/chablis (constaté au cycle suivant).",
       ),
 
       // TextFieldConfig(

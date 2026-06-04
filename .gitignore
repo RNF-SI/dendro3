@@ -54,3 +54,11 @@ sqlite-db-copy
 
 # FVM Version Cache
 .fvm/
+
+# APK builds (artefacts volumineux, à ne pas versionner)
+*.apk
+
+# Docs/notes internes (non versionnés)
+/docs/investigation-coupe-psdrf.md
+/docs/logique-migration-coupe.md
+/docs/prompt-geonature-maj-app.md

@@ -7,6 +7,8 @@ import 'package:dendro3/domain/usecase/create_arbre_and_mesure_usecase.dart';
 import 'package:dendro3/domain/usecase/delete_arbre_and_mesure_usecase.dart';
 import 'package:dendro3/domain/usecase/delete_arbre_mesure_usecase.dart';
 import 'package:dendro3/domain/usecase/update_arbre_and_mesure_usecase.dart';
+import 'package:dendro3/domain/usecase/update_arbre_mesure_usecase.dart';
+import 'package:dendro3/domain/model/arbreMesure.dart';
 import 'package:dendro3/presentation/state/state.dart';
 import 'package:dendro3/presentation/viewmodel/baseList/base_list_viewmodel.dart';
 import 'package:dendro3/presentation/viewmodel/displayable_list_notifier.dart';
@@ -33,6 +35,7 @@ final arbreListViewModelStateNotifierProvider =
     ref.watch(updateArbreAndCreateArbreMesureUseCaseProvider),
     ref.watch(deleteArbreAndMesureUseCaseProvider),
     ref.watch(deleteArbreMesureUseCaseProvider),
+    ref.watch(updateArbreMesureUseCaseProvider),
     // ref.watch(deleteArbreUseCaseProvider),
     // arbreListe,
     lastSelectedProvider,
@@ -54,6 +57,7 @@ class ArbreListViewModel extends BaseListViewModel<State<ArbreList>> {
       _updateArbreAndCreateArbreMesureUseCase;
   final DeleteArbreAndMesureUseCase _deleteArbreAndMesureUseCase;
   final DeleteArbreMesureUseCase _deleteArbreMesureUseCase;
+  final UpdateArbreMesureUseCase _updateArbreMesureUseCase;
   // final DeleteArbreUseCase _deleteArbreUseCase;
 
   ArbreListViewModel(
@@ -63,6 +67,7 @@ class ArbreListViewModel extends BaseListViewModel<State<ArbreList>> {
     this._updateArbreAndCreateArbreMesureUseCase,
     this._deleteArbreAndMesureUseCase,
     this._deleteArbreMesureUseCase,
+    this._updateArbreMesureUseCase,
     // this._deleteArbreUseCase,
     // final ArbreList arbreListe
     this._lastSelectedProvider,
@@ -181,6 +186,25 @@ class ArbreListViewModel extends BaseListViewModel<State<ArbreList>> {
     } on Exception catch (e) {
       state = State.error(e);
     }
+  }
+
+  /// Met à jour UNIQUEMENT le champ `coupe` d'une mesure existante (typiquement
+  /// celle d'un cycle précédent), sans toucher à l'arbre partagé ni aux autres
+  /// mesures. Retourne l'arbre rafraîchi pour que le formulaire en cours puisse
+  /// mettre à jour sa propre référence et éviter tout affichage périmé.
+  Future<Arbre> updateMesureCoupe(
+    Arbre arbre,
+    ArbreMesure previousMesure,
+    String? coupe,
+  ) async {
+    final ArbreMesure savedMesure = await _updateArbreMesureUseCase
+        .execute(previousMesure.copyWith(coupe: coupe));
+    final Arbre newArbre = arbre.copyWith(
+      arbresMesures: arbre.arbresMesures!.updateArbreMesure(savedMesure),
+    );
+    state = State.success(state.data!.updateItemInList(newArbre));
+    _displayableListNotifier.setDisplayableList(state.data!);
+    return newArbre;
   }
 
   addMesureItem(

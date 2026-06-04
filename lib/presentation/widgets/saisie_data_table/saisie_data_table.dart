@@ -562,6 +562,8 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                       Navigator.push(context, MaterialPageRoute<void>(
                         builder: (BuildContext context) {
                           bool hasNextMeasurements = false;
+                          ArbreMesure? previousCycleMesure;
+                          int? previousNumCycle;
                           if (widget.displayTypeState == "Arbres") {
                             selectedItemDetailsCo as SaisisableObjectMesure;
                             hasNextMeasurements =
@@ -569,6 +571,19 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                                         0
                                     ? true
                                     : false;
+                            // Cycle précédent = mesure existante de l'arbre au numCycle le plus élevé
+                            final entriesDesc = mapIdCycleNumCycle.entries
+                                .toList()
+                              ..sort((a, b) => b.value.compareTo(a.value));
+                            for (final entry in entriesDesc) {
+                              final m = selectedItemDetailsCo
+                                  .getMesureFromIdCycle(entry.key);
+                              if (m != null) {
+                                previousCycleMesure = m;
+                                previousNumCycle = entry.value;
+                                break;
+                              }
+                            }
                           }
 
                           return FormSaisiePlacettePage(
@@ -587,6 +602,8 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                             saisisableObject1: selectedItemDetailsCo,
                             saisisableObject2: null,
                             hasNextMeasurements: hasNextMeasurements,
+                            previousCycleMesure: previousCycleMesure,
+                            previousNumCycle: previousNumCycle,
                           );
                         },
                       ));
@@ -629,6 +646,8 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                           // Get previous cycle
                           String? nextCycleType;
                           bool hasNextMeasurements = false;
+                          ArbreMesure? previousCycleMesure;
+                          int? previousNumCycle;
                           if (widget.displayTypeState == "Arbres") {
                             selectedItemDetailsCo as SaisisableObjectMesure;
                             int? numCycle = mapIdCycleNumCycle[
@@ -658,6 +677,20 @@ class SaisieDataTableState extends ConsumerState<SaisieDataTable> {
                             } else {
                               hasNextMeasurements = false;
                               nextCycleType = '';
+                            }
+
+                            // Mesure du cycle précédent (pour "Cet arbre a été coupé")
+                            int previousCycle = numCycle! - 1;
+                            int? previousCycleIdCycle = mapIdCycleNumCycle.entries
+                                .firstWhereOrNull(
+                                    (element) => element.value == previousCycle)
+                                ?.key;
+                            if (previousCycleIdCycle != null) {
+                              previousCycleMesure = selectedItemDetailsCo
+                                  .getMesureFromIdCycle(previousCycleIdCycle);
+                              if (previousCycleMesure != null) {
+                                previousNumCycle = previousCycle;
+                              }
                             }
                           }
                           return FormSaisiePlacettePage(

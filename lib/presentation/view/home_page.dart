@@ -9,10 +9,13 @@ import 'package:dendro3/presentation/view/user_dispositif_list.dart';
 import 'package:dendro3/presentation/viewmodel/auth/auth_viewmodel.dart';
 import 'package:dendro3/presentation/viewmodel/database/database_service.dart';
 import 'package:dendro3/presentation/viewmodel/userDispositifs/user_dispositifs_viewmodel.dart';
+import 'package:dendro3/presentation/widgets/update_available_dialog.dart';
+import 'package:dendro3/services/app_update_service.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/state.dart' as custom_async_state;
@@ -27,6 +30,18 @@ class HomePage extends ConsumerWidget {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _showVersionAlert(context);
+    });
+
+    // Vérification de mise à jour de l'application, une seule fois par session.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (ref.read(appUpdateCheckedProvider)) return;
+      ref.read(appUpdateCheckedProvider.notifier).state = true;
+
+      final service = ref.read(appUpdateServiceProvider);
+      final info = await service.checkForUpdate();
+      if (info.updateAvailable && context.mounted) {
+        await showUpdateAvailableDialog(context, service, info);
+      }
     });
 
     ref.listen<custom_async_state.State<void>>(databaseServiceProvider,
@@ -77,6 +92,9 @@ class HomePage extends ConsumerWidget {
                   case 'version':
                     _showVersionAlert(context);
                     break;
+                  case 'checkUpdate':
+                    await _checkForUpdateManually(context, ref);
+                    break;
                   case 'logout':
                     await _confirmSignOut(context, authViewModel, ref);
                     break;
@@ -114,6 +132,13 @@ class HomePage extends ConsumerWidget {
                   ),
                 ),
                 const PopupMenuItem<String>(
+                  value: 'checkUpdate',
+                  child: ListTile(
+                    leading: Icon(Icons.system_update, color: Color(0xFF1a1a18)),
+                    title: Text("Mettre à jour l'application"),
+                  ),
+                ),
+                const PopupMenuItem<String>(
                   value: 'version',
                   child: ListTile(
                     leading: Icon(Icons.info_outline, color: Color(0xFF1a1a18)),
@@ -146,14 +171,29 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  void _showVersionAlert(BuildContext context) {
+  Future<void> _showVersionAlert(BuildContext context) async {
+    final packageInfo = await PackageInfo.fromPlatform();
+    if (!context.mounted) return;
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Attention'),
-          content: const Text(
-              "Attention, cette version de l'application est faite pour qu'un seul mobile soit utilisé par dispositif.\n\nDe plus, la synchronisation ne se fait que dans un sens: Les données sont prises dans le serveur de production et sont envoyées dans un serveur staging après vos saisies.\n\nEn d'autres termes, les modifications faites avec un autre mobile sur une autre placette de votre dispositif ne seront pas visibles sur votre téléphone même après une synchronisation."),
+          title: const Text('Informations sur la version'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Version installée : ${packageInfo.version} (build ${packageInfo.buildNumber})',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                    "Attention, cette version de l'application est faite pour qu'un seul mobile soit utilisé par dispositif.\n\nDe plus, la synchronisation ne se fait que dans un sens: Les données sont prises dans le serveur de production et sont envoyées dans un serveur staging après vos saisies.\n\nEn d'autres termes, les modifications faites avec un autre mobile sur une autre placette de votre dispositif ne seront pas visibles sur votre téléphone même après une synchronisation."),
+              ],
+            ),
+          ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -163,6 +203,35 @@ class HomePage extends ConsumerWidget {
         );
       },
     );
+  }
+
+  Future<void> _checkForUpdateManually(
+      BuildContext context, WidgetRef ref) async {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Vérification des mises à jour...'),
+        duration: Duration(seconds: 1),
+      ),
+    );
+
+    final service = ref.read(appUpdateServiceProvider);
+    final info = await service.checkForUpdate();
+    if (!context.mounted) return;
+
+    if (info.updateAvailable) {
+      await showUpdateAvailableDialog(context, service, info);
+    } else if (info.checkFailed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content:
+              Text('Impossible de vérifier les mises à jour (connexion ?).'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Votre application est déjà à jour.')),
+      );
+    }
   }
 
   Future<void> _confirmDelete(
