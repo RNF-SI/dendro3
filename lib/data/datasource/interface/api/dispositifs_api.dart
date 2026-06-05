@@ -8,5 +8,10 @@ abstract class DispositifsApi {
     final int dispId,
     Function(double) onProgressUpdate,
   );
+  // Pull "reprise depuis staging" : dispositif fusionné prod + staging.
+  Future<DispositifEntity> getDispositifFromIdStaging(
+    final int dispId,
+    Function(double) onProgressUpdate,
+  );
   Future<TaskResult> exportDispositifData(final DispositifEntity data);
 }

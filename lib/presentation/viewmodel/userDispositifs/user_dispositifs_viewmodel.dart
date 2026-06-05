@@ -3,6 +3,7 @@ import 'package:dendro3/domain/model/dispositif_list.dart';
 import 'package:dendro3/domain/usecase/delete_dispositif_usecase.dart';
 import 'package:dendro3/domain/usecase/get_user_dispositif_list_from_api_usecase.dart';
 import 'package:dendro3/domain/usecase/download_dispositif_data_usecase.dart';
+import 'package:dendro3/domain/usecase/download_dispositif_data_from_staging_usecase.dart';
 import 'package:dendro3/domain/usecase/get_user_dispositif_list_from_db_usecase.dart';
 import 'package:dendro3/domain/usecase/get_user_id_from_local_storage_use_case.dart';
 import 'package:dendro3/domain/usecase/init_local_PSDRF_database_usecase.dart';
@@ -38,6 +39,7 @@ final userDispositifListViewModelStateNotifierProvider =
     ref.watch(getUserDispositifListFromAPIUseCaseProvider),
     ref.watch(getUserDispositifListFromDBUseCaseProvider),
     ref.watch(downloadDispositifDataUseCaseProvider),
+    ref.watch(downloadDispositifDataFromStagingUseCaseProvider),
     ref.watch(deleteDispositifUseCaseProvider),
     ref.watch(getUserIdFromLocalStorageUseCaseProvider),
   );
@@ -50,6 +52,8 @@ class UserDispositifsViewModel
       _getUserDispositifsListFromAPIUseCase;
   final GetUserDispositifListFromDBUseCase _getUserDispositifsListFromDBUseCase;
   final DownloadDispositifDataUseCase _downloadDispositifDataUseCase;
+  final DownloadDispositifDataFromStagingUseCase
+      _downloadDispositifDataFromStagingUseCase;
   final DeleteDispositifUseCase _deleteDispositifUseCase;
   final GetUserIdFromLocalStorageUseCase _getUserIdFromLocalStorageUseCase;
 
@@ -59,6 +63,7 @@ class UserDispositifsViewModel
     this._getUserDispositifsListFromAPIUseCase,
     this._getUserDispositifsListFromDBUseCase,
     this._downloadDispositifDataUseCase,
+    this._downloadDispositifDataFromStagingUseCase,
     this._deleteDispositifUseCase,
     this._getUserIdFromLocalStorageUseCase,
   ) : super(const custom_async_state.State.init()) {
@@ -167,6 +172,45 @@ class UserDispositifsViewModel
           downloadProgress:
               1.0 // Ensure progress is set to 100% when downloaded
           );
+      state = custom_async_state.State.success(
+          state.data!.updateDispositifInfo(newDispositifInfo));
+    } on Exception catch (e) {
+      state = custom_async_state.State.error(e);
+    } catch (e) {
+      print(e);
+      state = custom_async_state.State.error(Exception(e));
+    }
+  }
+
+  // Reprise depuis staging : re-télécharge le dispositif fusionné (prod + saisies)
+  // pour continuer une saisie (ex. après changement de téléphone).
+  downloadDispositifFromStaging(
+      final DispositifInfo dispositifInfo, BuildContext context) async {
+    final id = dispositifInfo.dispositif.id;
+    bool isConnected = await hasInternetConnection();
+    if (!isConnected) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Reprise impossible : connexion internet indisponible."),
+      ));
+      return;
+    }
+
+    var newDispositifInfo = dispositifInfo.copyWith(
+        downloadStatus: DownloadStatus.downloading, downloadProgress: 0.0);
+    state = custom_async_state.State.success(
+        state.data!.updateDispositifInfo(newDispositifInfo));
+
+    try {
+      await _downloadDispositifDataFromStagingUseCase.execute(id,
+          (double progress) {
+        newDispositifInfo =
+            newDispositifInfo.copyWith(downloadProgress: progress);
+        state = custom_async_state.State.success(
+            state.data!.updateDispositifInfo(newDispositifInfo));
+      });
+
+      newDispositifInfo = newDispositifInfo.copyWith(
+          downloadStatus: DownloadStatus.downloaded, downloadProgress: 1.0);
       state = custom_async_state.State.success(
           state.data!.updateDispositifInfo(newDispositifInfo));
     } on Exception catch (e) {

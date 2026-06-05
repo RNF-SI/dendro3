@@ -116,6 +116,71 @@ class DispositifsApiImpl implements DispositifsApi {
     }
   }
 
+  // ---- Reprise depuis staging : dispositif fusionné prod + staging ----
+  // Même patron async que ci-dessus, sur les routes /dispositif-complet-staging.
+  @override
+  Future<DispositifEntity> getDispositifFromIdStaging(
+      final int dispId, Function(double) onProgressUpdate) async {
+    final url = "$apiBase/psdrf/dispositif-complet-staging/$dispId";
+    try {
+      final response = await Dio().get(url);
+      if (response.statusCode == 202) {
+        final taskId = response.data['task_id'];
+        return pollTaskForDispositifStaging(taskId, onProgressUpdate);
+      } else {
+        throw Exception(
+            'Failed to initiate staging task: ${response.statusCode}');
+      }
+    } on DioException catch (err) {
+      throw Exception(
+          'Error retrieving dispositif (staging): ${err.response?.statusMessage}');
+    }
+  }
+
+  Future<DispositifEntity> pollTaskForDispositifStaging(
+      String taskId, Function(double) onProgressUpdate) async {
+    final statusUrl =
+        "$apiBase/psdrf/dispositif-complet-staging/status/$taskId";
+    double progress = 0.0;
+    const int maxSteps = 120;
+    int currentStep = 0;
+
+    while (true) {
+      final statusResponse = await Dio().get(statusUrl);
+      if (statusResponse.statusCode == 200 &&
+          statusResponse.data['state'] == 'SUCCESS') {
+        onProgressUpdate(1.0);
+        return fetchDispositifResultStaging(taskId);
+      } else if (statusResponse.data['state'] == 'FAILURE') {
+        throw Exception(
+            'Staging task failed: ${statusResponse.data['error']}');
+      } else if (statusResponse.statusCode == 202) {
+        progress = currentStep / maxSteps;
+        progress = progress < 1.0 ? progress : 0.95;
+        onProgressUpdate(progress);
+        currentStep++;
+      } else {
+        throw Exception(
+            'Unexpected staging status: ${statusResponse.statusCode}');
+      }
+      await Future.delayed(Duration(seconds: 20));
+    }
+  }
+
+  Future<DispositifEntity> fetchDispositifResultStaging(String taskId) async {
+    final resultUrl =
+        "$apiBase/psdrf/dispositif-complet-staging/result/$taskId";
+    final resultResponse = await Dio().get(resultUrl);
+    if (resultResponse.statusCode == 200) {
+      DispositifEntity dispEnt = {};
+      resultResponse.data.forEach((k, v) => {dispEnt[k] = v});
+      return dispEnt;
+    } else {
+      throw Exception(
+          'Failed to fetch staging result: ${resultResponse.statusCode}');
+    }
+  }
+
   @override
   Future<TaskResult> exportDispositifData(DispositifEntity data) async {
     final dio =

@@ -46,6 +46,8 @@ import 'package:dendro3/domain/usecase/delete_transect_usecase.dart';
 import 'package:dendro3/domain/usecase/delete_transect_usecase_impl.dart';
 import 'package:dendro3/domain/usecase/download_dispositif_data_usecase.dart';
 import 'package:dendro3/domain/usecase/download_dispositif_data_usecase_impl.dart';
+import 'package:dendro3/domain/usecase/download_dispositif_data_from_staging_usecase.dart';
+import 'package:dendro3/domain/usecase/download_dispositif_data_from_staging_usecase_impl.dart';
 import 'package:dendro3/domain/usecase/export_dispositif_data_usecase.dart';
 import 'package:dendro3/domain/usecase/export_dispositif_data_usecase_impl.dart';
 import 'package:dendro3/domain/usecase/get_code_ecolo_nomenclature_usecase.dart';
@@ -148,6 +150,11 @@ final getUserDispositifListFromDBUseCaseProvider =
 final downloadDispositifDataUseCaseProvider =
     Provider<DownloadDispositifDataUseCase>((ref) =>
         DownloadDispositifDataUseCaseImpl(
+            ref.watch(dispositifsRepositoryProvider)));
+
+final downloadDispositifDataFromStagingUseCaseProvider =
+    Provider<DownloadDispositifDataFromStagingUseCase>((ref) =>
+        DownloadDispositifDataFromStagingUseCaseImpl(
             ref.watch(dispositifsRepositoryProvider)));
 
 final getDispositifUseCaseProvider = Provider<GetDispositifUseCase>((ref) =>

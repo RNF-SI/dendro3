@@ -124,6 +124,28 @@ class DispositifItemCardWidget extends ConsumerWidget {
                 width: 120,
                 child: DownloadButton(dispInfo: dispositifInfo),
               ),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Color(0xFF598979)),
+                tooltip: 'Plus',
+                onSelected: (value) {
+                  if (value == 'reprise') {
+                    ref
+                        .read(userDispositifListViewModelStateNotifierProvider
+                            .notifier)
+                        .downloadDispositifFromStaging(dispositifInfo, context);
+                  }
+                },
+                itemBuilder: (context) => const [
+                  PopupMenuItem<String>(
+                    value: 'reprise',
+                    child: ListTile(
+                      leading: Icon(Icons.cloud_download_outlined,
+                          color: Color(0xFF598979)),
+                      title: Text('Reprendre depuis staging'),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

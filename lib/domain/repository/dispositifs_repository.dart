@@ -15,6 +15,11 @@ abstract class DispositifsRepository {
     final int id,
     Function(double) onProgressUpdate,
   );
+  // Reprise depuis staging : re-télécharge le dispositif fusionné (prod + saisies).
+  Future<void> downloadDispositifDataFromStaging(
+    final int id,
+    Function(double) onProgressUpdate,
+  );
   Future<Dispositif> createDispositif(
     final String name,
     final int idOrganisme,

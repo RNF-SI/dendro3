@@ -64,6 +64,26 @@ class DispositifsRepositoryImpl implements DispositifsRepository {
     return DispositifMapper.transformToModel(dispositifEntityFromDB);
   }
 
+  // Reprise depuis staging : identique au download, mais via la route fusionnée
+  // (prod + saisies). Réinitialise lastSyncTime à maintenant (= une synchro).
+  @override
+  Future<Dispositif> downloadDispositifDataFromStaging(
+    final int dispositifId,
+    Function(double) onProgressUpdate,
+  ) async {
+    await _localStorageRepository.setLastSyncTimeForDispositif(
+        dispositifId, DateTime.now());
+
+    final dispositifEntity =
+        await api.getDispositifFromIdStaging(dispositifId, onProgressUpdate);
+    final mappedDispositif =
+        DispositifMapper.transformFromApiToModel(dispositifEntity["data"]);
+
+    final dispositifEntityFromDB = await database
+        .insertDispositif(DispositifMapper.transformToMap(mappedDispositif));
+    return DispositifMapper.transformToModel(dispositifEntityFromDB);
+  }
+
   @override
   Future<Dispositif> getDispositif(
     final int dispositifId,
@@ -114,6 +134,11 @@ class DispositifsRepositoryImpl implements DispositifsRepository {
     // get dispositif and all data linked to the dispositif
     DispositifEntity data =
         await database.getDispositifAllData(idDispositif, lastSyncTime!);
+
+    // Brique 2 — traçabilité : appareil + utilisateur, propagés à la racine du
+    // payload (le backend journalise 1 ligne par placette dans t_dendro3_sync_log).
+    data['device'] = await _localStorageRepository.getTerminalName();
+    data['id_role'] = await _localStorageRepository.getUserId();
 
     return await api.exportDispositifData(data);
   }
